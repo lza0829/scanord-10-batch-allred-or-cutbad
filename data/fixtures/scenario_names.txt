@@ -15,6 +15,7 @@ dual_a
 dual_b
 batch_two_good
 batch_one_bad_porch
+batch_bad_porch_b
 batch_mixed
 coord_zero_blank
 frame_end_stamp

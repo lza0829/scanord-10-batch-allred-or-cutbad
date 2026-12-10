@@ -1,0 +1,9 @@
+# 三套合装批跑样本清单：样本名=模式:套1,套2,套3
+# 模式 mix=三套合装（过关套名集合受裁定口径约束）
+# 模式 solo=纯单套对照（不受口径影响，保持绿灯）
+# 单套判定口径：h_back>0 且 active_pixels 非空（不许改动）
+mix_base_ggb=mix:batch_two_good,batch_one_bad_porch,batch_mixed
+mix_head_bgg=mix:batch_one_bad_porch,batch_two_good,batch_mixed
+mix_tail_ggb=mix:batch_two_good,batch_mixed,batch_one_bad_porch
+mix_gbb=mix:batch_one_bad_porch,batch_two_good,batch_bad_porch_b
+solo_ggg=solo:batch_two_good,batch_mixed,compact_base

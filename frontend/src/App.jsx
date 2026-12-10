@@ -117,6 +117,43 @@ function Page({ title, path, method = "GET", runLabel }) {
   );
 }
 
+// 通关总页：跑通关之外，另给裁定口径（坏套连坐/坏套摘名）的切换开关
+function SuitePage() {
+  const { data, err, busy, load } = useUi("/api/suite", "POST");
+  const [flipErr, setFlipErr] = useState("");
+  const [flipping, setFlipping] = useState(false);
+  const flip = async () => {
+    setFlipping(true);
+    setFlipErr("");
+    try {
+      await api("/api/batch/rule", { method: "POST", body: "{}" });
+      await load();
+    } catch (e) {
+      setFlipErr(String(e.message || e));
+    } finally {
+      setFlipping(false);
+    }
+  };
+  return (
+    <Panel
+      title="通关总页"
+      data={data}
+      err={err || flipErr}
+      busy={busy}
+      extra={
+        <>
+          <button type="button" disabled={busy} onClick={load}>
+            {busy ? "执行中…" : "跑通关"}
+          </button>
+          <button type="button" disabled={busy || flipping} onClick={flip}>
+            {flipping ? "切换中…" : "切换连坐/摘名"}
+          </button>
+        </>
+      }
+    />
+  );
+}
+
 function Shell({ children }) {
   return (
     <div className="frame">
@@ -169,7 +206,7 @@ export default function App() {
         <Route path="/synth" element={<Page title="综合净室" path="/api/synth" method="POST" runLabel="跑综合" />} />
         <Route path="/dual" element={<Page title="双册对读" path="/api/dual" />} />
         <Route path="/neighbor" element={<Page title="邻签禁串" path="/api/neighbor" method="POST" runLabel="跑邻签" />} />
-        <Route path="/suite" element={<Page title="通关总页" path="/api/suite" method="POST" runLabel="跑通关" />} />
+        <Route path="/suite" element={<SuitePage />} />
         <Route path="/guide" element={<Page title="使用须知" path="/api/guide" />} />
       </Routes>
     </Shell>

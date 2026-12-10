@@ -10,6 +10,7 @@ sh scripts/run_mid.sh
 sh scripts/run_porch.sh
 sh scripts/run_synth.sh
 sh scripts/run_dual.sh
+sh scripts/run_single.sh
 sh scripts/run_batch.sh
 python3 -c "from harness import suite; raise SystemExit(0 if suite.run_suite()['ok'] else 1)"
 
@@ -19,6 +20,7 @@ grep -q "MID_PASS" "$OUT/mid.log"
 grep -q "PORCH_PASS" "$OUT/porch.log"
 grep -q "SYNTH_PASS" "$OUT/synth.log"
 grep -q "DUAL_PASS" "$OUT/dual.log"
+grep -q "SINGLE_PASS" "$OUT/single.log"
 grep -q "BATCH_PASS" "$OUT/batch.log"
 
 echo "ALL_CONJ_PASS"

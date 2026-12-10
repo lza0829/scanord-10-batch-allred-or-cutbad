@@ -32,16 +32,22 @@ def catalog_view() -> dict:
     hdr = sorted((ROOT / "rtl").glob("*.vh"))
     tb = sorted((ROOT / "tb").glob("*.v"))
     fix = timing_table.catalog_rows()
+    rule = batch_profiles.load_rule()
     return {
         "title": "时序总册",
         "summary": f"{len(rtl)} 个模块 · {len(tb)} 套激励 · {len(fix)} 份夹具",
         "lines": [f"{p.name}（器件）" for p in rtl]
         + [f"{p.name}（激励）" for p in tb]
-        + [f"{r[0]}（夹具）" for r in fix[:8]],
+        + [f"{r[0]}（夹具）" for r in fix[:8]]
+        + [
+            f"批跑裁定口径：{batch_profiles.RULE_LABEL[rule]}（{rule}）",
+            "合装名单、各套过关状态与批跑摘要见下册；集合之外的套名本批不算过关。",
+        ],
         "table": {
             "headers": ["夹具", "说明", "行总", "场总", "有效拍"],
             "rows": fix,
         },
+        "report": batch_profiles.roster_report(rule),
         "ok": len(rtl) >= 10 and len(tb) >= 5 and len(fix) >= 18,
     }
 
@@ -244,6 +250,11 @@ def run_suite() -> dict:
         f"并跑时序：{'过' if batch['ok'] else '否'}",
         f"坐标校尺：{'过' if coords['ok'] else '否'}",
     ]
+    rule = batch_profiles.load_rule()
+    parts.append(f"裁定口径：{batch_profiles.RULE_LABEL[rule]}（{rule}）")
+    for r in batch_profiles.evaluate_all(rule):
+        names = "、".join(r["passed"]) if r["passed"] else "（空集）"
+        parts.append(f"过关集合·{r['sample']}：{names}")
     ok = all(
         [
             sim["ok"],

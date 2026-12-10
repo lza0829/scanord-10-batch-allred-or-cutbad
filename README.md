@@ -4,6 +4,8 @@
 
 合取：波形仿真过 ∧ 中途清场 ∧ 肩宽装载 ∧ 综合无锁存 ∧ 双册对读 ∧ 并跑区分 ∧ 坐标对拍。
 
+并跑为三套合装批跑：掺入坏套后，过关套名集合按裁定口径二选一——坏套连坐（batch_allred，集合为空）或坏套摘名（batch_cutbad，只摘坏套）。口径经 `POST /api/batch/rule` 切换并落盘 `data/runs/batch_rule.txt`，冷启动后不变；单套判定口径（h_back>0 且 active_pixels 非空）不随批跑改动。
+
 ```sh
 docker compose up -d --build
 # 观测 http://127.0.0.1:9700

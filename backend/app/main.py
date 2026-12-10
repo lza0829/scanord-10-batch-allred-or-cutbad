@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from harness import dual_slot, suite
+from harness import batch_profiles, dual_slot, suite
 
 app = FastAPI(title="场序", version="0.2.0")
 app.add_middleware(
@@ -105,6 +105,43 @@ def api_neighbor():
 @app.post("/api/suite")
 def api_suite():
     return ui_only(suite.run_suite())
+
+
+@app.get("/api/batch")
+def api_batch():
+    return ui_only(batch_profiles.batch_view(write=False))
+
+
+@app.post("/api/batch")
+def api_batch_run():
+    return ui_only(batch_profiles.batch_view())
+
+
+@app.get("/api/batch/rule")
+def api_batch_rule():
+    return ui_only(batch_profiles.rule_view())
+
+
+@app.post("/api/batch/rule")
+async def api_batch_rule_switch(request: Request):
+    raw = None
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = None
+    if isinstance(payload, dict):
+        raw = payload.get("rule") or payload.get("value")
+    try:
+        batch_profiles.switch_rule(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # 切换后按新口径重跑本批并落记录：各样本过关套名集合整表对调
+    return ui_only(batch_profiles.batch_view())
+
+
+@app.post("/api/batch/single")
+def api_batch_single():
+    return ui_only(batch_profiles.single_view())
 
 
 @app.get("/api/guide")
